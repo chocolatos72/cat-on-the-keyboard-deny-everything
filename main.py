@@ -17,12 +17,19 @@ import shutil
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     asset = os.path.join(here, "cat-keyboard.jpg")
+    if not os.path.isfile(asset):
+        raise SystemExit(f"missing shipped picture: {asset}")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
         os.makedirs(out_dir, exist_ok=True)
-        shutil.copyfile(asset, os.path.join(out_dir, "entry.png"))
+        target = os.path.join(out_dir, "entry.png")
     except OSError:
-        shutil.copyfile(asset, os.path.join(here, "entry.png"))
+        target = os.path.join(here, "entry.png")
+    # Write via a temp name, then rename, so a partial copy can never be
+    # mistaken for the finished entry.
+    staging = target + ".part"
+    shutil.copyfile(asset, staging)
+    os.replace(staging, target)
 
 
 if __name__ == "__main__":
